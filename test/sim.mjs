@@ -1,0 +1,13 @@
+import { Sim, MAXP } from '../site/js/sim.js'; import { PLATES, PLOTS, toWorld, meshAngle, TYPES } from '../site/js/plan.js'; import { TAU, wrapA } from '../site/js/kit.js';
+const s = new Sim(); let bad = 0, crossings = 0, jump = 0, inBuilding = 0, checks = 0; const last = new Map(); let stops = 0; const st = s.trains.map(t => t.wait > 0); let minGap = 9;
+const t0 = Date.now(); const dt = .25; const hist = [];
+for (let n = 0; n < 1440 * 3 / dt; n++) {
+  s.tick(dt); s.trains.forEach((t, i) => { if (t.wait > 0 && !st[i]) stops++; st[i] = t.wait > 0; for (const o of s.trains) if (o !== t) minGap = Math.min(minGap, Math.abs(wrapA(o.a - t.a))); });
+  for (const p of s.people) { const w = toWorld(p.plate, s.phis[p.plate], Math.cos(p.a) * p.r, Math.sin(p.a) * p.r), l = last.get(p.id); if (l) { const d = Math.hypot(w.x - l.x, w.z - l.z); if (d > 4 * dt) jump++; if (l.pl !== p.plate) crossings++; } last.set(p.id, { x: w.x, z: w.z, pl: p.plate }); if (!isFinite(p.r + p.a)) bad++;
+    if (n % 40 === 0) { checks++; const q = PLOTS.find(q => q.plate === p.plate && p.r > q.r0 + .3 && p.r < q.r1 - .3 && Math.abs(wrapA(p.a - q.a)) < q.h - .02); if (q) inBuilding++; } }
+  if (n % (240 / dt) === 0) hist.push(`d${s.day} ${String(Math.floor(s.hour)).padStart(2)}h E${s.energy.toFixed(0)} +${s.flow.in.toFixed(0)}/-${s.flow.out.toFixed(0)} food${s.food.toFixed(0)} parts${s.parts.toFixed(0)} mood${s.mood.toFixed(2)} pop${s.people.length} storm${s.storm.toFixed(2)} out${s.people.filter(p => p.state === 'go').length}`);
+}
+console.log(hist.join('\n')); console.log({ bad, jump, crossings, inBuilding, checks, stops, minGapM: (minGap * 60).toFixed(1), ms: Date.now() - t0 });
+let err = 0; for (let i = 1; i < 7; i++) err = Math.max(err, Math.abs(wrapA(s.phis[i] - meshAngle(i, s.phi0)))); console.log('mesh error', err);
+s.setGear(3, false); for (let i = 0; i < 400; i++) s.tick(.25); console.log('drop', s.drop[3]); s.setGear(3, true); for (let i = 0; i < 800; i++) s.tick(.25); const pt = TAU / PLATES[3].z, e = wrapA(s.phis[3] - meshAngle(3, s.phi0)); console.log('re-engaged', s.drop[3], 'phase error', (e / pt - Math.round(e / pt)).toFixed(6));
+const h = PLOTS.find(p => p.type === 'home'); s.parts = 100; console.log('build', s.change(h.id, 'windmill'), s.people.some(p => p.home === h.id)); const sv = JSON.parse(JSON.stringify(s.save())); const s2 = new Sim(); console.log('restore', s2.restore(sv), s2.people.length); s2.energy = 0; for (const p of PLOTS) if (p.type === 'windmill') p.type = 'empty'; s2.count(); s2.auto = false; s2.stormT = 0; for (let i = 0; i < 4000; i++) s2.tick(.25); console.log('starved', s2.energy.toFixed(1), 'rate', s2.rate.toFixed(2));

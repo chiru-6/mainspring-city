@@ -1,0 +1,1 @@
+{"name":"mainspring-city","private":true,"type":"module","scripts":{"test":"node test/mesh.mjs && node test/sim.mjs","start":"npx serve site"},"dependencies":{"three":"0.170.0"}}
