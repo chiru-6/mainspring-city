@@ -9,7 +9,7 @@ import { Sound } from './sound.js';
 import { U } from './material.js';
 import { beat } from './landmarks.js';
 const $ = i => document.getElementById(i), KEY = 'mainspring-city-1', calm = matchMedia('(prefers-reduced-motion:reduce)').matches, C = Math.cos, S = Math.sin;
-const canvas = $('gl'), renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const canvas = $('gl'); let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { window.stalled('This browser has 3D graphics turned off. Open the city in Chrome, Safari, Edge or Firefox with hardware acceleration on.'); throw e; }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = T.ACESFilmicToneMapping;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .12, 2600); let W = 1, H = 1, ratio = Math.min(devicePixelRatio || 1, 2);
 const load = async (v, t) => { $('lp').value = v; $('lt').textContent = t; await new Promise(r => setTimeout(r, 0)); };
