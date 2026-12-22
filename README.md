@@ -1,5 +1,7 @@
 # Mainspring
 
+**Live: https://chiru-6.github.io/mainspring-city/**
+
 An explorable 3D city built on seven giant gears, running in the browser with three.js. Everything you see is generated in code: no downloaded models, textures or sounds.
 
 ## What it does
